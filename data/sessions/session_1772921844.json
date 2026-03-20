@@ -1,0 +1,15 @@
+{
+  "id": "session_1772921844",
+  "title": "hi",
+  "timestamp": 1772921900.8927243,
+  "messages": [
+    {
+      "role": "user",
+      "content": "hi"
+    },
+    {
+      "role": "assistant",
+      "content": "Hello! How can I assist you today?"
+    }
+  ]
+}

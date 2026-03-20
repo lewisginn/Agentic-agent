@@ -1,0 +1,151 @@
+# ============================================================
+# LocalAgent — Master Configuration File
+# Edit this file to customize all agent behavior.
+# The GUI Settings panel writes changes back to this file.
+# ============================================================
+
+# ── Application ──────────────────────────────────────────────
+app:
+  name: "LocalAgent"
+  version: "1.0.0"
+  theme: "dark"                   # "dark" | "light" | "system"
+  font_family: "Segoe UI"
+  window_width: 1280
+  window_height: 800
+  sidebar_default_open: true
+  update_check_on_start: false    # Check GitHub for updates on launch
+  github_repo: "https://github.com/YOUR_USERNAME/LocalAgent"
+
+# ── LLM Backend ──────────────────────────────────────────────
+llm:
+  provider: "ollama"              # "ollama" | "lmstudio" | "openai_compat"
+  base_url: "http://localhost:11434"
+  api_key: ""                     # Leave blank for Ollama / LM Studio
+
+  # Active model — must be pulled in Ollama first ("ollama pull <name>")
+  # Run `ollama list` to see what you have.  Recommended for 16 GB VRAM:
+  #   ollama pull qwen2.5:14b
+  model: "qwen2.5:14b"
+  # Available models (populated dynamically from /api/tags)
+  fallback_model: "qwen2.5:7b"
+
+  # Generation parameters
+  temperature: 0.7
+  top_p: 0.9
+  top_k: 40
+  max_tokens: 4096
+  context_window: 8192
+  repeat_penalty: 1.1
+  stream: true                    # Stream tokens to GUI in real-time
+
+  # Request timeout in seconds
+  timeout: 120
+
+# ── Agent Behavior ────────────────────────────────────────────
+agent:
+  name: "Aria"                    # Agent's display name
+  persona: |
+    You are Aria, a highly capable local AI assistant running entirely
+    on this computer. You are direct, knowledgeable, and proactive.
+    When you need to use a tool, reason step-by-step before acting.
+  max_react_iterations: 10       # Max ReAct loop iterations per turn
+  enable_tools: true
+  enable_rag: true
+  enable_memory: true
+  memory_window: 20              # Number of messages to keep in context
+
+  # Tool permissions
+  tools:
+    file_read: true
+    file_write: true
+    terminal: true
+    web_search: true             # Set false to stay fully offline
+    rag_search: true
+
+  # Terminal safety
+  terminal:
+    allowed_commands:
+      - "dir"
+      - "ls"
+      - "echo"
+      - "type"
+      - "cat"
+      - "python"
+      - "pip"
+      - "git"
+      - "curl"
+      - "ping"
+      - "ipconfig"
+      - "systeminfo"
+      - "tasklist"
+      - "where"
+      - "which"
+      - "cd"
+      - "pwd"
+      - "mkdir"
+      - "copy"
+      - "move"
+    blocked_commands:
+      - "rm -rf"
+      - "del /f /s"
+      - "format"
+      - "shutdown"
+      - "reg delete"
+    timeout_seconds: 30
+    # "." means "same folder as the project" — keeps everything inside the repo.
+    # Change to a specific absolute path if preferred, e.g. "C:/source/repos/AI projects"
+    working_directory: "."
+
+# ── Workspace ─────────────────────────────────────────────────
+workspace:
+  # Default folder for agent file operations and the Arena workspace picker.
+  # "." = project root (recommended — keeps files inside the repo).
+  # Use a full path to point somewhere else, e.g.:
+  #   C:/source/repos/AI projects/Agentic Agent
+  default_directory: "."
+
+# ── RAG / Knowledge Base ──────────────────────────────────────
+rag:
+  enabled: true
+  db_path: "./data/chroma_db"
+  collection_name: "local_knowledge"
+
+  # Embedding model (runs 100% locally)
+  embedding_model: "BAAI/bge-small-en-v1.5"
+  embedding_device: "cpu"        # "cpu" | "cuda" | "mps"
+
+  # Retrieval settings
+  top_k: 5                       # Chunks to retrieve per query
+  similarity_threshold: 0.35     # Minimum cosine similarity
+  chunk_size: 512                # Characters per chunk
+  chunk_overlap: 64
+
+  # Ingestion
+  watch_directories: []          # Directories to auto-index on change
+  supported_extensions:
+    - ".txt"
+    - ".md"
+    - ".pdf"
+    - ".docx"
+    - ".py"
+    - ".js"
+    - ".ts"
+    - ".html"
+    - ".csv"
+    - ".json"
+    - ".yaml"
+
+# ── Web Search ────────────────────────────────────────────────
+web_search:
+  engine: "duckduckgo"           # "duckduckgo" (no key) | "google" | "bing"
+  max_results: 5
+  fetch_page_content: true       # Extract full text from result URLs
+  timeout_seconds: 10
+
+# ── Logging ───────────────────────────────────────────────────
+logging:
+  level: "INFO"                  # DEBUG | INFO | WARNING | ERROR
+  log_to_file: true
+  log_path: "./data/logs/agent.log"
+  max_file_size_mb: 10
+  backup_count: 3
